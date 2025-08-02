@@ -1,0 +1,72 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>🛡 Side Quests 🗺️</title>
+<style>
+body { font-family: 'Comic Sans MS', cursive; background: #fbecec; color: #333; max-width: 500px; margin: auto; padding: 20px; border-radius: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+button, input, select { margin: 5px; padding: 8px; border-radius: 8px; border: none; }
+#inventory, #shop, #spending { background: #fffaf8; margin-top: 15px; padding: 10px; border-radius: 12px; }
+</style>
+</head>
+<body>
+<h1>🛡 Side Quests 🗺️</h1>
+
+<h3>🛒 Shop / Inventory</h3>
+<input type="text" id="itemInput" placeholder="Item name">
+<input type="number" id="itemCost" placeholder="Cost">
+<select id="categorySelect">
+  <option value="General">General</option>
+  <option value="Groceries">Groceries</option>
+  <option value="Supplies">Supplies</option>
+  <option value="Fun">Fun</option>
+</select>
+<button onclick="addItem()">Add to Inventory</button>
+<button onclick="exportList()">📄 Export List</button>
+<div id="inventory"><strong>Inventory:</strong><ul id="inventoryList"></ul></div>
+<div id="shop"><strong>Shopping List:</strong><ul id="shopList"></ul></div>
+<div id="spending">Total Spent: $<span id="totalSpent">0</span></div>
+
+<script>
+let inventory = [];
+let shoppingList = [];
+let totalSpent = 0;
+function addItem() {
+  const name = document.getElementById("itemInput").value;
+  const cost = parseFloat(document.getElementById("itemCost").value) || 0;
+  const category = document.getElementById("categorySelect").value;
+  if (!name) return;
+  inventory.push({ name, category });
+  shoppingList.push({ name, cost, category, purchased: false });
+  totalSpent += cost;
+  updateLists();
+  document.getElementById("itemInput").value = "";
+  document.getElementById("itemCost").value = "";
+}
+function updateLists() {
+  const inv = document.getElementById("inventoryList");
+  inv.innerHTML = inventory.map(item => `<li>${item.name} (${item.category})</li>`).join('');
+  const shop = document.getElementById("shopList");
+  shop.innerHTML = shoppingList.map((item, index) => `<li onclick="togglePurchased(${index})" style="cursor:pointer;${item.purchased ? 'text-decoration: line-through;' : ''}">${item.name} - $${item.cost} (${item.category})</li>`).join('');
+  document.getElementById("totalSpent").textContent = totalSpent.toFixed(2);
+}
+function togglePurchased(index) {
+  shoppingList[index].purchased = !shoppingList[index].purchased;
+  updateLists();
+}
+function exportList() {
+  let text = "Shopping List:\n";
+  shoppingList.forEach(item => {
+    text += `${item.name} - $${item.cost} (${item.category}) ${item.purchased ? '[Purchased]' : ''}\n`;
+  });
+  const blob = new Blob([text], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'shopping_list.txt';
+  a.click();
+}
+</script>
+</body>
+</html>
